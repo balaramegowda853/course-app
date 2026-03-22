@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StudyHub – Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --primary: #4c6fff;
+      --primary-soft: #e0e6ff;
+      --accent: #ffb86b;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #eef2ff 0, #f9fafb 40%, #f4f6fb 100%);
+      min-height: 100vh;
+      display: flex;
+      color: var(--text-main);
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      max-width: 1280px;
+      margin: 24px auto;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: linear-gradient(165deg, #111827, #1f2937);
+      color: #e5e7eb;
+      padding: 20px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: #f9fafb;
+    }
+
+    .sidebar-tag {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .nav-main {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #e5e7eb;
+      text-decoration: none;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.08s ease;
+    }
+
+    .nav-item span.icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #4c6fff, #6f9bff);
+      color: #f9fafb;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.4);
+    }
+
+    .nav-item:hover:not(.active) {
+      background: rgba(31, 41, 55, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .nav-subtitle {
+      margin-top: 18px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b7280;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: rgba(17, 24, 39, 0.8);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      margin-bottom: 8px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4ade80;
+    }
+
+    .sidebar-links {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-links a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .sidebar-links a:hover {
+      color: #e5e7eb;
+      text-decoration: underline;
+    }
+
+    /* Main content */
+    .content {
+      padding: 18px 22px 22px;
+      background: linear-gradient(165deg, #f9fafb, #eff3ff);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .content-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .user-greeting h1 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .user-greeting p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chip-soft {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4c6fff, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 10px 25px rgba(15, 23, 42, 0.35);
+    }
+
+    .search-shell {
+      margin-top: 8px;
+      width: 100%;
+      max-width: 360px;
+      position: relative;
+    }
+
+    .search-shell input {
+      width: 100%;
+      padding: 9px 12px 9px 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.03);
+    }
+
+    .search-shell span.icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 16px;
+    }
+
+    .card-header p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-header a {
+      font-size: 12px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .card-header a:hover {
+      text-decoration: underline;
+    }
+
+    /* Course cards list */
+    .course-list {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .course-card {
+      background: linear-gradient(165deg, #f9fafb, #eef2ff);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1px solid rgba(209, 213, 219, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #e5e7eb;
+    }
+
+    .course-thumb {
+      height: 80px;
+      border-radius: 12px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.35), transparent 60%);
+    }
+
+    .course-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .course-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .course-fee {
+      font-weight: 600;
+      color: #10b981;
+    }
+
+    .progress-shell {
+      margin-top: 4px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4c6fff, #22c55e);
+    }
+
+    .course-actions {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-course {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      background: linear-gradient(135deg, #4c6fff, #6f8dff);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-course:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-secondary {
+      padding: 7px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      cursor: pointer;
+    }
+
+    /* Right column widgets */
+    .progress-summary {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-label {
+      color: var(--text-muted);
+    }
+
+    .summary-value {
+      font-weight: 600;
+    }
+
+    .summary-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .summary-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22c55e, #4c6fff);
+    }
+
+    .upcoming-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #4c6fff, #6f9bff);
+      color: #e5e7eb;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .upcoming-card strong {
+      font-size: 13px;
+      color: #fefce8;
+    }
+
+    .upcoming-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.35);
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin-top: 4px;
+    }
+
+    .upcoming-tag span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #facc15;
+    }
+
+    .quick-links {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .quick-links a {
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Simple section switching */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 72px minmax(0, 1fr);
+        margin: 12px;
+      }
+      .sidebar {
+        padding: 16px 10px;
+        align-items: center;
+      }
+      .sidebar-header,
+      .sidebar-tag,
+      .sidebar-bottom {
+        display: none;
+      }
+      .nav-main {
+        align-items: center;
+      }
+      .nav-item {
+        justify-content: center;
+        width: 46px;
+        padding-inline: 0;
+      }
+      .nav-item span.label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .content-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .content {
+        padding: 16px 14px 16px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-badge">S</div>
+          StudyHub
+        </div>
+        <span class="sidebar-tag">Student dashboard</span>
+      </div>
+
+      <nav class="nav-main">
+        <a class="nav-item active" href="#" data-view="home">
+          <span class="icon">🏠</span>
+          <span class="label">Home</span>
+        </a>
+        <a class="nav-item" href="#" data-view="my-courses">
+          <span class="icon">📚</span>
+          <span class="label">My Courses</span>
+        </a>
+        <a class="nav-item" href="#" data-view="progress">
+          <span class="icon">📈</span>
+          <span class="label">Progress</span>
+        </a>
+        <a class="nav-item" href="#" data-view="profile">
+          <span class="icon">👤</span>
+          <span class="label">Profile</span>
+        </a>
+      </nav>
+
+      <div class="nav-subtitle">Account</div>
+      <nav class="nav-main">
+        <a class="nav-item" href="login.html">
+          <span class="icon">↩</span>
+          <span class="label">Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          Focus mode: On
+        </div>
+        <p>You’ve studied 3.5 hours this week. Keep going!</p>
+        <div class="sidebar-links">
+          <a href="#">Help & support</a>
+          <a href="#">Keyboard shortcuts</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+      <div class="content-topbar">
+        <div>
+          <div class="user-greeting">
+            <h1>Good afternoon, Alex 👋</h1>
+            <p>Here’s a snapshot of your study progress today.</p>
+          </div>
+          <div class="search-shell">
+            <span class="icon">🔍</span>
+            <input type="search" placeholder="Search courses, topics, or instructors..." />
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="chip-soft">
+            <span>🔥</span>
+            4-day learning streak
+          </div>
+          <div class="user-avatar">A</div>
+        </div>
+      </div>
+
+      <!-- HOME VIEW -->
+      <div class="content-grid view-section active" id="view-home">
+        <!-- Left: Courses -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Popular Study Courses</h2>
+              <p>Pick up where you left off or explore something new.</p>
+            </div>
+            <a href="#">View all</a>
+          </div>
+
+          <div class="course-list">
+            <!-- Python Programming -->
+            <article class="course-card">
+              <span class="course-tag">Best Seller</span>
+              <div
+                class="course-thumb"
+                style="background-image: url('https://images.pexels.com/photos/3861972/pexels-photo-3861972.jpeg?auto=compress&cs=tinysrgb&w=800');"
+              ></div>
+              <h3 class="course-title">Python Programming</h3>
+              <div class="course-meta">
+                <span>Beginner · 42 lessons</span>
+                <span class="course-fee">₹3,999</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>65%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 65%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course" data-course="Python Programming">Start Learning</button>
+                <button class="btn-secondary">View details</button>
+              </div>
+            </article>
+
+            <!-- Java Basics -->
+            <article class="course-card">
+              <span class="course-tag">Core</span>
+              <div
+                class="course-thumb"
+                style="background-image: url('https://images.pexels.com/photos/1181671/pexels-photo-1181671.jpeg?auto=compress&cs=tinysrgb&w=800');"
+              ></div>
+              <h3 class="course-title">Java Basics</h3>
+              <div class="course-meta">
+                <span>Beginner · 35 lessons</span>
+                <span class="course-fee">₹3,299</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>30%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 30%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course" data-course="Java Basics">Start Learning</button>
+                <button class="btn-secondary">View details</button>
+              </div>
+            </article>
+
+            <!-- Web Development -->
+            <article class="course-card">
+              <span class="course-tag">Trending</span>
+              <div
+                class="course-thumb"
+                style="background-image: url('https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=800');"
+              ></div>
+              <h3 class="course-title">Web Development</h3>
+              <div class="course-meta">
+                <span>Intermediate · 58 lessons</span>
+                <span class="course-fee">₹4,999</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>10%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 10%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course" data-course="Web Development">Start Learning</button>
+                <button class="btn-secondary">View details</button>
+              </div>
+            </article>
+
+            <!-- Data Structures -->
+            <article class="course-card">
+              <span class="course-tag">CS Core</span>
+              <div
+                class="course-thumb"
+                style="background-image: url('https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg?auto=compress&cs=tinysrgb&w=800');"
+              ></div>
+              <h3 class="course-title">Data Structures</h3>
+              <div class="course-meta">
+                <span>Intermediate · 40 lessons</span>
+                <span class="course-fee">₹4,499</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course" data-course="Data Structures">Start Learning</button>
+                <button class="btn-secondary">View details</button>
+              </div>
+            </article>
+
+            <!-- English Communication -->
+            <article class="course-card">
+              <span class="course-tag">Skill</span>
+              <div
+                class="course-thumb"
+                style="background-image: url('https://images.pexels.com/photos/1181567/pexels-photo-1181567.jpeg?auto=compress&cs=tinysrgb&w=800');"
+              ></div>
+              <h3 class="course-title">English Communication</h3>
+              <div class="course-meta">
+                <span>All levels · 32 lessons</span>
+                <span class="course-fee">₹2,499</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>80%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 80%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course" data-course="English Communication">Start Learning</button>
+                <button class="btn-secondary">View details</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Right: Progress & widgets -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Your Study Snapshot</h2>
+              <p>Quick overview of your learning today.</p>
+            </div>
+          </div>
+
+          <div class="progress-summary">
+            <div class="summary-row">
+              <span class="summary-label">Overall course completion</span>
+              <span class="summary-value">42%</span>
+            </div>
+            <div class="summary-bar">
+              <div class="summary-fill" style="width: 42%;"></div>
+            </div>
+
+            <div class="summary-row">
+              <span class="summary-label">Active courses</span>
+              <span class="summary-value">3</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Total study time this week</span>
+              <span class="summary-value">3.5 hrs</span>
+            </div>
+          </div>
+
+          <div class="upcoming-card" id="nextSessionCard">
+            <strong id="nextSessionTitle">Next recommended session</strong>
+            <span id="nextSessionText">Resume “Python Programming” – Module 4: Functions & Loops.</span>
+            <div class="upcoming-tag">
+              <span class="dot"></span>
+              Today · 25 min focus session
+            </div>
+          </div>
+
+          <div id="courseDetail" style="margin-top:10px; display:none;">
+            <div class="summary-row">
+              <span class="summary-label">Course</span>
+              <span class="summary-value" id="detailCourseName">Python Programming</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Level</span>
+              <span class="summary-value" id="detailCourseLevel">Beginner</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Lessons</span>
+              <span class="summary-value" id="detailCourseLessons">42 lessons</span>
+            </div>
+            <div class="summary-row" style="align-items:flex-start; margin-top:6px;">
+              <span class="summary-label" style="margin-top:2px;">Syllabus</span>
+              <ul id="detailCourseSyllabus" style="margin:0; padding-left:18px; font-size:12px; color:#4b5563;">
+                <li>Introduction & setup</li>
+                <li>Core concepts</li>
+                <li>Projects & practice</li>
+              </ul>
+            </div>
+            <button id="continueLessonBtn" class="btn-course" type="button" style="margin-top:10px; width:100%;">
+              Continue lesson
+            </button>
+          </div>
+
+          <div class="quick-links">
+            <a href="#">
+              ➤ Review yesterday’s notes
+            </a>
+            <a href="#">
+              ➤ Download your progress report
+            </a>
+            <a href="login.html">
+              ➤ Switch account (back to login)
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <!-- MY COURSES VIEW -->
+      <div class="content-grid view-section" id="view-my-courses">
+        <section class="card" style="grid-column: 1 / -1;">
+          <div class="card-header">
+            <div>
+              <h2>My Courses</h2>
+              <p>All the courses you’re currently enrolled in.</p>
+            </div>
+          </div>
+
+          <div class="course-list">
+            <article class="course-card">
+              <span class="course-tag">In Progress</span>
+              <div class="course-thumb" style="background-image:url('https://images.pexels.com/photos/3861972/pexels-photo-3861972.jpeg?auto=compress&cs=tinysrgb&w=800');"></div>
+              <h3 class="course-title">Python Programming</h3>
+              <div class="course-meta">
+                <span>Module 4 · Functions & Loops</span>
+                <span class="course-fee">₹3,999</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>65%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:65%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course">Resume</button>
+                <button class="btn-secondary">View syllabus</button>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <span class="course-tag">In Progress</span>
+              <div class="course-thumb" style="background-image:url('https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=800');"></div>
+              <h3 class="course-title">Web Development</h3>
+              <div class="course-meta">
+                <span>Module 1 · HTML & CSS</span>
+                <span class="course-fee">₹4,999</span>
+              </div>
+              <div class="progress-shell">
+                <div class="progress-row">
+                  <span>Progress</span>
+                  <span>10%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:10%;"></div>
+                </div>
+              </div>
+              <div class="course-actions">
+                <button class="btn-course">Resume</button>
+                <button class="btn-secondary">View syllabus</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- PROGRESS VIEW -->
+      <div class="content-grid view-section" id="view-progress">
+        <section class="card" style="grid-column: 1 / -1;">
+          <div class="card-header">
+            <div>
+              <h2>Progress Overview</h2>
+              <p>See how your learning is improving over time.</p>
+            </div>
+          </div>
+
+          <div class="progress-summary">
+            <div class="summary-row">
+              <span class="summary-label">Overall completion</span>
+              <span class="summary-value">42%</span>
+            </div>
+            <div class="summary-bar">
+              <div class="summary-fill" style="width:42%;"></div>
+            </div>
+
+            <div class="summary-row">
+              <span class="summary-label">Courses completed</span>
+              <span class="summary-value">1</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Active courses</span>
+              <span class="summary-value">3</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Study time this week</span>
+              <span class="summary-value">3.5 hrs</span>
+            </div>
+          </div>
+
+          <div class="upcoming-card" style="margin-top:14px;">
+            <strong>Tip for better progress</strong>
+            <span>Try a 25-minute focus session followed by a 5-minute break.</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- PROFILE VIEW -->
+      <div class="content-grid view-section" id="view-profile">
+        <section class="card" style="grid-column: 1 / -1;">
+          <div class="card-header">
+            <div>
+              <h2>Profile</h2>
+              <p>Manage your basic student information.</p>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+              <div class="user-avatar" style="width:56px; height:56px; font-size:22px;">A</div>
+              <button class="btn-secondary" type="button">Change avatar</button>
+            </div>
+            <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px; font-size:13px;">
+              <div class="summary-row">
+                <span class="summary-label">Name</span>
+                <span class="summary-value" id="profileName">Alex Johnson</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Email</span>
+                <span class="summary-value" id="profileEmail">you@example.com</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Preferred track</span>
+                <span class="summary-value">Web Development</span>
+              </div>
+              <div class="summary-row">
+                <span class="summary-label">Goal</span>
+                <span class="summary-value">Study 30 mins / day</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    // Simple tab switching for sidebar
+    const navItems = document.querySelectorAll('.sidebar .nav-item[data-view]');
+    const sections = {
+      home: document.getElementById('view-home'),
+      'my-courses': document.getElementById('view-my-courses'),
+      progress: document.getElementById('view-progress'),
+      profile: document.getElementById('view-profile')
+    };
+
+    navItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const view = item.getAttribute('data-view');
+        if (!view || !sections[view]) return;
+
+        // Update active nav
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+
+        // Toggle sections
+        Object.values(sections).forEach(sec => sec.classList.remove('active'));
+        sections[view].classList.add('active');
+      });
+    });
+
+    // Course details configuration for the right-hand panel
+    const courseDetails = {
+      'Python Programming': {
+        level: 'Beginner',
+        lessons: '42 lessons',
+        syllabus: [
+          'Introduction to Python & setup',
+          'Data types, variables & operators',
+          'Control flow (if, loops)',
+          'Functions & modules',
+          'Mini project: CLI calculator'
+        ]
+      },
+      'Java Basics': {
+        level: 'Beginner',
+        lessons: '35 lessons',
+        syllabus: [
+          'Java syntax & Hello World',
+          'Variables, types & operators',
+          'Control statements',
+          'OOP basics: classes & objects',
+          'Mini project: console app'
+        ]
+      },
+      'Web Development': {
+        level: 'Intermediate',
+        lessons: '58 lessons',
+        syllabus: [
+          'HTML structure & semantics',
+          'Modern CSS layout (Flexbox & Grid)',
+          'JavaScript fundamentals',
+          'Building responsive pages',
+          'Mini project: portfolio website'
+        ]
+      },
+      'Data Structures': {
+        level: 'Intermediate',
+        lessons: '40 lessons',
+        syllabus: [
+          'Arrays & linked lists',
+          'Stacks & queues',
+          'Trees & graphs overview',
+          'Searching & sorting',
+          'Interview-style practice problems'
+        ]
+      },
+      'English Communication': {
+        level: 'All levels',
+        lessons: '32 lessons',
+        syllabus: [
+          'Spoken English basics',
+          'Common grammar mistakes',
+          'Email & formal writing',
+          'Presentations & public speaking',
+          'Interview communication skills'
+        ]
+      }
+    };
+
+    function fillCourseDetail(title) {
+      const detail = courseDetails[title];
+      const detailBox = document.getElementById('courseDetail');
+      const nameEl = document.getElementById('detailCourseName');
+      const levelEl = document.getElementById('detailCourseLevel');
+      const lessonsEl = document.getElementById('detailCourseLessons');
+      const syllabusEl = document.getElementById('detailCourseSyllabus');
+      const nextSessionTitle = document.getElementById('nextSessionTitle');
+      const nextSessionText = document.getElementById('nextSessionText');
+
+      if (!detailBox || !nameEl || !levelEl || !lessonsEl || !syllabusEl || !nextSessionText) return;
+
+      nameEl.textContent = title;
+      levelEl.textContent = detail?.level || 'All levels';
+      lessonsEl.textContent = detail?.lessons || 'Self-paced';
+
+      syllabusEl.innerHTML = '';
+      (detail?.syllabus || []).forEach(point => {
+        const li = document.createElement('li');
+        li.textContent = point;
+        syllabusEl.appendChild(li);
+      });
+
+      if (nextSessionTitle) {
+        nextSessionTitle.textContent = 'Current course';
+      }
+      nextSessionText.textContent = `Resume “${title}” from where you left off.`;
+      detailBox.style.display = 'block';
+    }
+
+    // Populate profile and last selected course on load
+    try {
+      const storedProfile = JSON.parse(localStorage.getItem('studyhub_profile') || '{}');
+      const nameEl = document.getElementById('profileName');
+      const emailEl = document.getElementById('profileEmail');
+      const avatarEls = document.querySelectorAll('.user-avatar');
+
+      if (storedProfile && (storedProfile.firstName || storedProfile.lastName)) {
+        const fullName = `${storedProfile.firstName || ''} ${storedProfile.lastName || ''}`.trim();
+        if (nameEl && fullName) nameEl.textContent = fullName;
+        if (emailEl && storedProfile.email) emailEl.textContent = storedProfile.email;
+        if (avatarEls.length && fullName) {
+          const initial = fullName.charAt(0).toUpperCase();
+          avatarEls.forEach(el => el.textContent = initial);
+        }
+      }
+
+      const currentCourse = localStorage.getItem('studyhub_current_course');
+      if (currentCourse && courseDetails[currentCourse]) {
+        fillCourseDetail(currentCourse);
+      }
+    } catch (e) {
+      // ignore JSON / storage errors for this simple demo
+    }
+
+    // When a course is selected from Home or My Courses, remember it and update detail panel
+    const courseButtons = document.querySelectorAll('.btn-course[data-course]');
+    courseButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const title = btn.getAttribute('data-course');
+        if (!title) return;
+        try {
+          localStorage.setItem('studyhub_current_course', title);
+        } catch (e) {
+          // ignore storage errors
+        }
+        fillCourseDetail(title);
+      });
+    });
+  </script>
+</body>
+</html>
